@@ -27,6 +27,7 @@ import {
     trackEffectsHash,
     trackScheduleHash,
 } from '@/lib/audio/schedule-hash';
+import { projectEndBar } from '@/lib/audio/scheduler';
 import { loadDemoTemplate } from '@/lib/templates';
 
 // Loading fallback for Suspense
@@ -367,6 +368,11 @@ function ComposePageContent() {
         e.preventDefault();
         useUIStore.getState().setZoom(80); // Default zoom
     }, []);
+
+    // Z: Zoom to fit the whole arrangement
+    useShortcut('view.zoomToFit', () => {
+        if (project) useUIStore.getState().zoomToFit(projectEndBar(project));
+    }, [project]);
 
     // Delete/Backspace: Delete selected clips (skip if editor has focus)
     useShortcut('editing.delete', (e) => {

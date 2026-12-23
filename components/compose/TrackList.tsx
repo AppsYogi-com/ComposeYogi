@@ -109,6 +109,10 @@ export function TrackList() {
     // ResizeObserver so panel toggles and window resizes are picked up, not
     // just scrolling.
     const viewportWidth = useViewportWidth(scrollContainerRef);
+    const setTimelineWidth = useUIStore((s) => s.setTimelineWidth);
+    useEffect(() => {
+        setTimelineWidth(viewportWidth);
+    }, [viewportWidth, setTimelineWidth]);
     const viewport = useMemo<Viewport>(
         () => ({ scrollX, width: viewportWidth }),
         [scrollX, viewportWidth]

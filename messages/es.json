@@ -557,6 +557,7 @@
         "zoomIn": "Acercar",
         "zoomOut": "Alejar",
         "resetZoom": "Restablecer zoom",
+        "zoomToFit": "Ajustar a la ventana",
         "showShortcuts": "Mostrar atajos de teclado"
       },
       "navigation": {

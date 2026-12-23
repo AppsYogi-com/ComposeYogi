@@ -15,6 +15,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
+    fitZoom,
     selectCollapsedSections,
     selectEditorSnap,
     selectHasSelection,
@@ -169,6 +170,38 @@ describe('snap settings', () => {
 
         expect(selectTimelineSnap(useUIStore.getState())).toBe('off');
         expect(selectEditorSnap(useUIStore.getState())).toBe('1/8T');
+    });
+});
+
+describe('zoom to fit', () => {
+    it('fits the whole arrangement in the visible width', () => {
+        useUIStore.getState().setTimelineWidth(1280);
+        useUIStore.getState().setScrollX(900);
+        useUIStore.getState().zoomToFit(16);
+
+        expect(useUIStore.getState().zoom).toBe(80);
+        expect(useUIStore.getState().scrollX).toBe(0);
+    });
+
+    it('stays within the zoom limits', () => {
+        expect(fitZoom(64, 640)).toBe(20);
+        expect(fitZoom(1, 1280)).toBe(200);
+        expect(fitZoom(10, 1000)).toBe(100);
+    });
+
+    it('leaves the view as it is for an empty project or an unmeasured timeline', () => {
+        // An empty project ends at bar 0, and width / 0 is Infinity, so the
+        // zoom would clamp to its maximum and the view would jump for no reason.
+        expect(fitZoom(0, 1280)).toBeNull();
+        expect(fitZoom(16, 0)).toBeNull();
+
+        useUIStore.getState().setZoom(120);
+        useUIStore.getState().setScrollX(300);
+        useUIStore.getState().setTimelineWidth(1280);
+        useUIStore.getState().zoomToFit(0);
+
+        expect(useUIStore.getState().zoom).toBe(120);
+        expect(useUIStore.getState().scrollX).toBe(300);
     });
 });
 
