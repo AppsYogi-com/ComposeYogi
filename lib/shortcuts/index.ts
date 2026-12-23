@@ -164,6 +164,13 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
         rebindable: true,
     },
     {
+        id: 'view.zoomToFit',
+        label: 'Zoom to fit',
+        category: 'view',
+        defaultKey: 'z',
+        rebindable: true,
+    },
+    {
         id: 'view.showShortcuts',
         // Both combos, because the tooltip and the sheet's own footer have always
         // offered `?` and it never worked: react-hotkeys-hook matches the key by

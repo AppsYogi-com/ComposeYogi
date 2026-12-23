@@ -30,6 +30,7 @@ interface UIState {
 
     // Viewport
     zoom: number;          // pixels per bar
+    timelineWidth: number; // visible width of the arrangement lanes in pixels
     scrollX: number;       // horizontal scroll in pixels
     scrollY: number;       // vertical scroll in pixels
 
@@ -112,6 +113,8 @@ interface UIActions {
     setZoom: (zoom: number) => void;
     zoomIn: () => void;
     zoomOut: () => void;
+    zoomToFit: (endBar: number) => void;
+    setTimelineWidth: (width: number) => void;
     setScrollX: (x: number) => void;
     setScrollY: (y: number) => void;
 
@@ -146,6 +149,16 @@ const MAX_ZOOM = 200;  // pixels per bar (zoomed in)
 const DEFAULT_ZOOM = 80;
 const ZOOM_STEP = 1.2;
 
+/**
+ * The zoom that fits bars 0 to `endBar` in `width` pixels, within the zoom
+ * limits. Returns null when there is nothing to fit or no width to fit it in,
+ * so an empty project or an unmeasured timeline leaves the zoom as it is.
+ */
+export function fitZoom(endBar: number, width: number): number | null {
+    if (!(endBar > 0) || !(width > 0)) return null;
+    return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, width / endBar));
+}
+
 // ============================================
 // Store Implementation
 // ============================================
@@ -162,6 +175,7 @@ export const useUIStore = create<UIStore>((set) => ({
     editorScope: 'arrangement',
     editorFocused: false,
     zoom: DEFAULT_ZOOM,
+    timelineWidth: 0,
     scrollX: 0,
     scrollY: 0,
     isDragging: false,
@@ -326,6 +340,17 @@ export const useUIStore = create<UIStore>((set) => ({
         set((state) => ({
             zoom: Math.max(MIN_ZOOM, state.zoom / ZOOM_STEP),
         }));
+    },
+
+    zoomToFit: (endBar) => {
+        set((state) => {
+            const zoom = fitZoom(endBar, state.timelineWidth);
+            return zoom === null ? state : { zoom, scrollX: 0 };
+        });
+    },
+
+    setTimelineWidth: (width) => {
+        set({ timelineWidth: Math.max(0, width) });
     },
 
     setScrollX: (x) => {

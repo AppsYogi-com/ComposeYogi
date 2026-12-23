@@ -557,6 +557,7 @@
         "zoomIn": "Zoom in",
         "zoomOut": "Zoom out",
         "resetZoom": "Reset zoom",
+        "zoomToFit": "Zoom to fit",
         "showShortcuts": "Show keyboard shortcuts"
       },
       "navigation": {
